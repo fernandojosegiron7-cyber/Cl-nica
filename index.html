@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Clínica Admin</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-wrap">
+        <div class="brand-logo" id="brandLogo">C</div>
+        <div>
+          <strong id="brandName">Clínica Central</strong>
+          <span>Gestión administrativa</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-view="dashboard">⌂ <span>Inicio</span></button>
+        <button class="nav-btn" data-view="appointments">◷ <span>Citas</span></button>
+        <button class="nav-btn" data-view="patients">♙ <span>Pacientes</span></button>
+        <button class="nav-btn" data-view="services">✚ <span>Servicios</span></button>
+        <button class="nav-btn" data-view="payments">$ <span>Cobros</span></button>
+        <button class="nav-btn" data-view="settings">⚙ <span>Configuración</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <div>
+          <strong>Modo local</strong>
+          <small>Datos guardados en este navegador</small>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="menuToggle" aria-label="Abrir menú">☰</button>
+          <div>
+            <h1 id="pageTitle">Panel principal</h1>
+            <p id="todayLabel"></p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn secondary" id="exportBtn">Exportar respaldo</button>
+          <button class="btn primary" data-open="appointmentModal">+ Nueva cita</button>
+        </div>
+      </header>
+
+      <section class="view active" id="dashboardView">
+        <div class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-icon">◷</div>
+            <div><span>Citas de hoy</span><strong id="statAppointments">0</strong><small id="statAppointmentsSub">0 pendientes</small></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon">♙</div>
+            <div><span>Pacientes</span><strong id="statPatients">0</strong><small>Registrados</small></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon">$</div>
+            <div><span>Ingresos del mes</span><strong id="statRevenue">L 0.00</strong><small>Pagos registrados</small></div>
+          </article>
+          <article class="stat-card">
+            <div class="stat-icon">✚</div>
+            <div><span>Servicios</span><strong id="statServices">0</strong><small>Activos</small></div>
+          </article>
+        </div>
+
+        <div class="two-col">
+          <section class="panel">
+            <div class="panel-head">
+              <div><h2>Próximas citas</h2><p>Agenda inmediata</p></div>
+              <button class="text-btn" data-view-jump="appointments">Ver todas</button>
+            </div>
+            <div id="upcomingAppointments" class="list-stack"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div><h2>Resumen del mes</h2><p>Actividad administrativa</p></div>
+            </div>
+            <div class="summary-grid">
+              <div><span>Citas completadas</span><strong id="summaryCompleted">0</strong></div>
+              <div><span>Citas pendientes</span><strong id="summaryPending">0</strong></div>
+              <div><span>Ingresos</span><strong id="summaryRevenue">L 0.00</strong></div>
+              <div><span>Ticket promedio</span><strong id="summaryAverage">L 0.00</strong></div>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div><h2>Acciones rápidas</h2><p>Atajos para el trabajo diario</p></div>
+          </div>
+          <div class="quick-actions">
+            <button data-open="appointmentModal">+ Agendar cita</button>
+            <button data-open="patientModal">+ Registrar paciente</button>
+            <button data-open="paymentModal">+ Registrar cobro</button>
+            <button data-open="serviceModal">+ Agregar servicio</button>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="appointmentsView">
+        <div class="section-toolbar">
+          <div class="search-wrap"><input id="appointmentSearch" placeholder="Buscar por paciente, teléfono o servicio" /></div>
+          <div class="toolbar-actions">
+            <select id="appointmentStatusFilter">
+              <option value="all">Todos los estados</option>
+              <option value="Pendiente">Pendiente</option>
+              <option value="Confirmada">Confirmada</option>
+              <option value="Completada">Completada</option>
+              <option value="Cancelada">Cancelada</option>
+            </select>
+            <button class="btn primary" data-open="appointmentModal">+ Nueva cita</button>
+          </div>
+        </div>
+        <section class="panel table-panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fecha</th><th>Hora</th><th>Paciente</th><th>Servicio</th><th>Estado</th><th></th></tr></thead>
+              <tbody id="appointmentsTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="patientsView">
+        <div class="section-toolbar">
+          <div class="search-wrap"><input id="patientSearch" placeholder="Buscar paciente por nombre o teléfono" /></div>
+          <button class="btn primary" data-open="patientModal">+ Nuevo paciente</button>
+        </div>
+        <section class="panel table-panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Paciente</th><th>Teléfono</th><th>Correo</th><th>Última cita</th><th></th></tr></thead>
+              <tbody id="patientsTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="servicesView">
+        <div class="section-toolbar">
+          <div>
+            <h2>Servicios</h2>
+            <p>Catálogo de servicios y precios</p>
+          </div>
+          <button class="btn primary" data-open="serviceModal">+ Nuevo servicio</button>
+        </div>
+        <div class="cards-grid" id="servicesGrid"></div>
+      </section>
+
+      <section class="view" id="paymentsView">
+        <div class="section-toolbar">
+          <div>
+            <h2>Cobros y recibos</h2>
+            <p>Registro administrativo de pagos</p>
+          </div>
+          <button class="btn primary" data-open="paymentModal">+ Registrar cobro</button>
+        </div>
+        <div class="stats-grid compact">
+          <article class="stat-card"><div><span>Hoy</span><strong id="paymentsToday">L 0.00</strong></div></article>
+          <article class="stat-card"><div><span>Este mes</span><strong id="paymentsMonth">L 0.00</strong></div></article>
+          <article class="stat-card"><div><span>Transacciones</span><strong id="paymentsCount">0</strong></div></article>
+        </div>
+        <section class="panel table-panel">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Fecha</th><th>Paciente</th><th>Concepto</th><th>Método</th><th>Monto</th><th></th></tr></thead>
+              <tbody id="paymentsTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="view" id="settingsView">
+        <div class="settings-grid">
+          <section class="panel">
+            <div class="panel-head"><div><h2>Datos del consultorio</h2><p>Personaliza el sistema</p></div></div>
+            <form id="settingsForm" class="form-grid">
+              <label class="full">Nombre del consultorio<input id="clinicName" required /></label>
+              <label>Teléfono<input id="clinicPhone" /></label>
+              <label>Correo<input id="clinicEmail" type="email" /></label>
+              <label class="full">Dirección<input id="clinicAddress" /></label>
+              <label>Moneda<select id="clinicCurrency"><option value="L">Lempiras (L)</option><option value="$">Dólares ($)</option></select></label>
+              <label>Color principal<input id="clinicColor" type="color" value="#0f766e" /></label>
+              <label class="full">Logo<input id="clinicLogo" type="file" accept="image/*" /></label>
+              <button class="btn primary" type="submit">Guardar cambios</button>
+            </form>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><div><h2>Datos y respaldo</h2><p>Importa o exporta tu información</p></div></div>
+            <div class="backup-actions">
+              <button class="btn secondary" id="backupBtn">Descargar respaldo JSON</button>
+              <label class="btn secondary file-btn">Importar respaldo<input id="importBackup" type="file" accept="application/json" hidden /></label>
+              <button class="btn danger" id="resetBtn">Borrar datos de demostración</button>
+            </div>
+            <div class="notice">
+              <strong>Importante:</strong> esta versión almacena los datos en el navegador mediante localStorage. Para uso real con varios empleados o dispositivos, conviene conectarla a Supabase u otra base de datos con autenticación y permisos.
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal" id="appointmentModal">
+    <div class="modal-card">
+      <div class="modal-head"><h3>Nueva cita</h3><button class="close-modal">×</button></div>
+      <form id="appointmentForm" class="form-grid">
+        <input type="hidden" id="appointmentId" />
+        <label class="full">Paciente<select id="appointmentPatient" required></select></label>
+        <label>Fecha<input id="appointmentDate" type="date" required /></label>
+        <label>Hora<input id="appointmentTime" type="time" required /></label>
+        <label class="full">Servicio<select id="appointmentService" required></select></label>
+        <label>Estado<select id="appointmentStatus"><option>Pendiente</option><option>Confirmada</option><option>Completada</option><option>Cancelada</option></select></label>
+        <label>Nota administrativa<input id="appointmentNote" placeholder="Ej. confirmar 1 hora antes" /></label>
+        <div class="modal-actions full"><button type="button" class="btn secondary close-modal">Cancelar</button><button class="btn primary" type="submit">Guardar cita</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="patientModal">
+    <div class="modal-card">
+      <div class="modal-head"><h3>Paciente</h3><button class="close-modal">×</button></div>
+      <form id="patientForm" class="form-grid">
+        <input type="hidden" id="patientId" />
+        <label class="full">Nombre completo<input id="patientName" required /></label>
+        <label>Teléfono<input id="patientPhone" required /></label>
+        <label>Correo<input id="patientEmail" type="email" /></label>
+        <label class="full">Identificación / referencia<input id="patientRef" placeholder="Opcional" /></label>
+        <div class="modal-actions full"><button type="button" class="btn secondary close-modal">Cancelar</button><button class="btn primary" type="submit">Guardar paciente</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="serviceModal">
+    <div class="modal-card">
+      <div class="modal-head"><h3>Servicio</h3><button class="close-modal">×</button></div>
+      <form id="serviceForm" class="form-grid">
+        <input type="hidden" id="serviceId" />
+        <label class="full">Nombre del servicio<input id="serviceName" required /></label>
+        <label>Precio<input id="servicePrice" type="number" min="0" step="0.01" required /></label>
+        <label>Duración (min)<input id="serviceDuration" type="number" min="5" step="5" value="30" /></label>
+        <label class="full">Descripción<textarea id="serviceDescription" rows="3"></textarea></label>
+        <div class="modal-actions full"><button type="button" class="btn secondary close-modal">Cancelar</button><button class="btn primary" type="submit">Guardar servicio</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="paymentModal">
+    <div class="modal-card">
+      <div class="modal-head"><h3>Registrar cobro</h3><button class="close-modal">×</button></div>
+      <form id="paymentForm" class="form-grid">
+        <input type="hidden" id="paymentId" />
+        <label class="full">Paciente<select id="paymentPatient" required></select></label>
+        <label class="full">Concepto<select id="paymentService" required></select></label>
+        <label>Monto<input id="paymentAmount" type="number" min="0" step="0.01" required /></label>
+        <label>Método<select id="paymentMethod"><option>Efectivo</option><option>Tarjeta</option><option>Transferencia</option><option>Otro</option></select></label>
+        <label>Fecha<input id="paymentDate" type="date" required /></label>
+        <label>Referencia<input id="paymentReference" placeholder="Opcional" /></label>
+        <div class="modal-actions full"><button type="button" class="btn secondary close-modal">Cancelar</button><button class="btn primary" type="submit">Guardar cobro</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
